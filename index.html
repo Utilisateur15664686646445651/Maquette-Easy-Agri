@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy-Agri | Business Platform 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --glass-panel: rgba(15, 15, 20, 0.75);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+            --primary-neon: #00ff9d;
+            --secondary-neon: #00b8ff;
+            --accent-neon: #bd00ff;
+            --warning-neon: #ffaa00;
+            --text-main: #ffffff;
+            --text-muted: #8892b0;
+            --gradient-main: linear-gradient(135deg, #00ff9d 0%, #00b8ff 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Space Grotesk', sans-serif; }
+        
+        body {
+            background-color: var(--bg-dark);
+            background-image: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        body::before { content:''; position: absolute; inset: 0; background: rgba(5, 5, 8, 0.85); backdrop-filter: blur(12px); z-index: -1; }
+
+        /* --- ANIMATIONS CRUCIALES --- */
+        @keyframes pulse-massive {
+            0% { box-shadow: 0 0 10px var(--primary-neon), 0 0 20px var(--primary-neon); transform: scale(1); }
+            50% { box-shadow: 0 0 30px var(--primary-neon), 0 0 60px var(--primary-neon); transform: scale(1.02); }
+            100% { box-shadow: 0 0 10px var(--primary-neon), 0 0 20px var(--primary-neon); transform: scale(1); }
+        }
+
+        .btn-massive-cta {
+            background: var(--gradient-main);
+            color: black; font-weight: 800; font-size: 18px; text-transform: uppercase;
+            padding: 20px 40px; border-radius: 50px; border: none; cursor: pointer;
+            animation: pulse-massive 2s infinite;
+            display: inline-flex; align-items: center; gap: 15px;
+            transition: 0.3s;
+        }
+        .btn-massive-cta:hover { transform: scale(1.05) !important; animation: none; box-shadow: 0 0 50px var(--primary-neon); color: black;}
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 280px; background: var(--glass-panel); border-right: var(--glass-border);
+            padding: 30px 20px; display: flex; flex-direction: column; z-index: 100;
+        }
+        .brand { font-size: 26px; font-weight: 700; margin-bottom: 40px; display: flex; align-items: center; gap: 12px; }
+        .brand i { color: var(--primary-neon); filter: drop-shadow(0 0 10px var(--primary-neon)); }
+
+        .nav-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin: 20px 0 10px 10px; font-weight: 700; }
+        .nav-item {
+            padding: 14px 16px; border-radius: 12px; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; gap: 15px; color: var(--text-muted); font-weight: 500; margin-bottom: 5px;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: white; }
+        .nav-item.active { background: rgba(0, 255, 157, 0.1); color: var(--primary-neon); border-left: 4px solid var(--primary-neon); font-weight: 600; }
+
+        /* --- MAIN CONTENT --- */
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .header { height: 80px; padding: 0 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: var(--glass-border); background: rgba(0,0,0,0.3); }
+        .content-area { flex: 1; overflow-y: auto; padding: 40px; scroll-behavior: smooth; }
+        
+        .section-view { display: none; animation: slideUp 0.4s ease; }
+        .section-view.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- CARDS & GRID --- */
+        .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 30px; }
+        .span-2 { grid-column: span 2; }
+        .glass-card { background: var(--glass-panel); border: var(--glass-border); border-radius: 20px; padding: 30px; transition: 0.3s; position: relative; overflow: hidden; }
+        .glass-card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-2px); box-shadow: 0 15px 30px rgba(0,0,0,0.4); }
+
+        h1 { font-size: 32px; font-weight: 700; margin-bottom: 20px; color: white; }
+        h2 { font-size: 22px; font-weight: 600; margin-bottom: 15px; color: white; }
+
+        /* --- UI ELEMENTS --- */
+        .btn-neon { background: var(--gradient-main); color: black; padding: 12px 24px; border-radius: 30px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; text-transform: uppercase; font-size: 12px; }
+        .btn-neon:hover { box-shadow: 0 0 20px var(--primary-neon); transform: scale(1.05); }
+        .btn-outline { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 10px 20px; border-radius: 30px; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-outline:hover { background: white; color: black; }
+        
+        .input-field { width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 15px; border-radius: 12px; margin-bottom: 15px; outline: none; transition: 0.3s; }
+        .input-field:focus { border-color: var(--primary-neon); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; color: var(--text-muted); font-size: 12px; text-transform: uppercase; padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
+        .status-pill { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+        /* --- EXPERTISE WIZARD --- */
+        .wizard-steps { display: flex; justify-content: space-between; position: relative; margin-bottom: 40px; padding: 0 20px; }
+        .wizard-steps::before { content: ''; position: absolute; top: 50%; left: 20px; right: 20px; height: 2px; background: rgba(255,255,255,0.1); z-index: 0; }
+        .w-step { position: relative; z-index: 1; background: var(--bg-dark); padding: 0 10px; text-align: center; }
+        .w-dot { width: 40px; height: 40px; border-radius: 50%; background: #222; border: 2px solid #555; display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 5px; transition: 0.3s; color: #888; }
+        .w-step.active .w-dot { border-color: var(--primary-neon); background: var(--primary-neon); color: black; box-shadow: 0 0 15px var(--primary-neon); }
+        .w-step.done .w-dot { border-color: var(--primary-neon); background: #111; color: var(--primary-neon); }
+        
+        .service-card { height: 250px; border-radius: 16px; overflow: hidden; position: relative; cursor: pointer; border: 2px solid transparent; transition: 0.3s; }
+        .service-card:hover { transform: scale(1.02); border-color: var(--primary-neon); }
+        .service-card.sel { border-color: var(--primary-neon); box-shadow: 0 0 30px rgba(0,255,157,0.3); }
+
+        .star-rate { font-size: 35px; color: #444; cursor: pointer; transition: 0.2s; margin: 0 5px; }
+        .star-rate:hover { transform: scale(1.2); }
+
+        /* --- MODAL PDF --- */
+        .pdf-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); z-index: 3000; display: none; align-items: center; justify-content: center; }
+        .pdf-container { width: 850px; height: 90vh; background: #222; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #444; }
+        .pdf-header { background: #111; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; }
+        .pdf-content { flex: 1; background: #525659; padding: 40px; overflow-y: auto; display: flex; justify-content: center; }
+        .pdf-page { background: white; color: black; width: 100%; max-width: 700px; min-height: 800px; padding: 50px; box-shadow: 0 0 20px rgba(0,0,0,0.5); font-family: 'Times New Roman', serif; }
+
+    </style>
+</head>
+<body>
+
+    <div style="display:flex; width:100%; height:100%;">
+        
+        <nav class="sidebar">
+            <div class="brand"><i class="fas fa-leaf"></i> Easy-Agri</div>
+
+            <div class="nav-label">Pilotage Global</div>
+            <div class="nav-item active" onclick="nav('dashboard', this)"><i class="fas fa-chart-line"></i> Tableau de bord</div>
+            
+            <div class="nav-label">Opérations & Contrats</div>
+            <div class="nav-item" onclick="nav('contrats', this)"><i class="fas fa-file-signature"></i> Mes contrats</div>
+            <div class="nav-item" onclick="nav('tournees', this)"><i class="fas fa-truck-moving"></i> Mes tournées</div>
+            <div class="nav-item" onclick="nav('bons', this)"><i class="fas fa-file-invoice"></i> Mes bons de collecte</div>
+
+            <div class="nav-label">Finances & Services</div>
+            <div class="nav-item" onclick="nav('reglements', this)"><i class="fas fa-euro-sign"></i> Mes règlements</div>
+            <div class="nav-item" onclick="nav('expertises', this)" id="nav-exp">
+                <i class="fas fa-user-astronaut"></i> Mes expertises
+                <span style="margin-left:auto; background:var(--accent-neon); font-size:10px; padding:2px 6px; border-radius:4px; color:white; font-weight:bold;">PRO</span>
+            </div>
+
+            <div class="nav-label">Support & Profil</div>
+            <div class="nav-item" onclick="nav('echanges', this)"><i class="fas fa-comments"></i> Mes échanges</div>
+            <div class="nav-item" onclick="nav('compte', this)"><i class="fas fa-user-cog"></i> Mon compte</div>
+        </nav>
+
+        <main class="main-wrapper">
+            <header class="header">
+                <div>
+                    <div style="font-size:12px; color:var(--text-muted); letter-spacing:1px;">ESPACE PRODUCTEUR</div>
+                    <h2 id="page-title" style="margin:0; font-weight:400; color:white;">Tableau de bord</h2>
+                </div>
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <div style="text-align:right;">
+                        <div style="font-weight:700; color:white;">Julien Delacroix</div>
+                        <div style="font-size:12px; color:var(--primary-neon);">GAEC du Val d'Or</div>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100" style="width:45px; height:45px; border-radius:50%; border:2px solid var(--primary-neon);">
+                </div>
+            </header>
+
+            <div class="content-area">
+
+                <section id="view-dashboard" class="section-view active">
+                    
+                    <div style="text-align: center; margin-bottom: 40px; padding: 30px; background: rgba(0, 255, 157, 0.05); border: 1px solid rgba(0, 255, 157, 0.2); border-radius: 20px;">
+                        <h2 style="color: white; margin-bottom: 15px;">Boostez la rentabilité de votre exploitation</h2>
+                        <p style="color: #aaa; margin-bottom: 25px;">Accédez à notre réseau d'ingénieurs et vétérinaires certifiés pour des audits sur-mesure.</p>
+                        <button class="btn-massive-cta" onclick="startExpertise()">
+                            <i class="fas fa-bolt"></i> NOUVELLE DEMANDE D'EXPERTISE
+                        </button>
+                    </div>
+
+                    <div class="bento-grid">
+                        <div class="glass-card span-2" style="display:flex; flex-direction:column;">
+                            <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:10px;">
+                                <div>
+                                    <div style="color:var(--text-muted); font-size:12px; font-weight:700; text-transform:uppercase;">Chiffre d'Affaires Laitier</div>
+                                    <div style="font-size:36px; font-weight:800; color:white;" id="kpi-ca">142 580 €</div>
+                                    <div style="color:var(--primary-neon); font-size:14px; font-weight:bold;"><i class="fas fa-arrow-up"></i> +12% de croissance</div>
+                                </div>
+                                <div style="display:flex; background:rgba(0,0,0,0.5); border-radius:20px; padding:4px;">
+                                    <button class="btn-outline chart-btn" onclick="updateChart('week', this)" style="border:none; font-size:11px;">7 Jours</button>
+                                    <button class="btn-outline chart-btn" onclick="updateChart('month', this)" style="border:none; font-size:11px; background:rgba(255,255,255,0.1); color:white;">Ce Mois</button>
+                                    <button class="btn-outline chart-btn" onclick="updateChart('year', this)" style="border:none; font-size:11px;">Cette Année</button>
+                                </div>
+                            </div>
+                            <div style="flex:1; position:relative; min-height:200px;"><canvas id="businessChart"></canvas></div>
+                        </div>
+
+                        <div class="glass-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                            <div>
+                                <div style="color:var(--text-muted); font-size:12px; text-transform:uppercase; font-weight:700;">Collectes (Février 2026)</div>
+                                <div style="font-size:32px; font-weight:800; color:var(--secondary-neon); margin:10px 0;">18 450 €</div>
+                                <p style="font-size:12px; color:#aaa;">Solde à percevoir</p>
+                            </div>
+                            <div style="background:rgba(0,184,255,0.1); padding:15px; border-radius:12px; border-left:4px solid var(--secondary-neon); margin-top:20px;">
+                                <div style="font-size:12px; color:var(--secondary-neon); font-weight:bold; margin-bottom:5px;">VIREMENT PROGRAMMÉ</div>
+                                <div style="color:white; font-weight:bold;"><i class="fas fa-calendar"></i> Le 15/02/2026</div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card">
+                            <h3 style="margin-bottom:15px; color:var(--text-muted); font-size:14px; text-transform:uppercase;">Derniers Bons de collecte</h3>
+                            <table style="width:100%;">
+                                <tr style="border-bottom:1px solid rgba(255,255,255,0.1);"><td style="padding:10px 0;">12/02</td><td><strong>850 L</strong></td><td><span style="color:var(--primary-neon)">Validé</span></td></tr>
+                                <tr style="border-bottom:1px solid rgba(255,255,255,0.1);"><td style="padding:10px 0;">10/02</td><td><strong>820 L</strong></td><td><span style="color:var(--primary-neon)">Validé</span></td></tr>
+                                <tr><td style="padding:10px 0;">08/02</td><td><strong>840 L</strong></td><td><span style="color:var(--primary-neon)">Validé</span></td></tr>
+                            </table>
+                            <button class="btn-outline" style="width:100%; margin-top:15px; justify-content:center;" onclick="nav('bons', document.querySelectorAll('.nav-item')[4])">Voir tous les bons</button>
+                        </div>
+
+                        <div class="glass-card span-2">
+                             <h3 style="margin-bottom:15px; color:var(--text-muted); font-size:14px; text-transform:uppercase;">Indicateurs Qualité Lait</h3>
+                             <div style="display:flex; justify-content:space-around; align-items:center; padding:20px; background:rgba(0,0,0,0.3); border-radius:15px;">
+                                 <div style="text-align:center;">
+                                     <div style="font-size:30px; font-weight:bold; color:var(--primary-neon);">41.2</div>
+                                     <div style="font-size:12px; color:#aaa; text-transform:uppercase;">Mat. Grasse (TB)</div>
+                                 </div>
+                                 <div style="width:1px; height:50px; background:rgba(255,255,255,0.1);"></div>
+                                 <div style="text-align:center;">
+                                     <div style="font-size:30px; font-weight:bold; color:var(--primary-neon);">33.5</div>
+                                     <div style="font-size:12px; color:#aaa; text-transform:uppercase;">Protéines (TP)</div>
+                                 </div>
+                                 <div style="width:1px; height:50px; background:rgba(255,255,255,0.1);"></div>
+                                 <div style="text-align:center;">
+                                     <div style="font-size:24px; font-weight:bold; color:var(--primary-neon); background:rgba(0,255,157,0.1); padding:5px 15px; border-radius:10px;">Premium A+</div>
+                                     <div style="font-size:12px; color:#aaa; text-transform:uppercase; margin-top:5px;">Classement Global</div>
+                                 </div>
+                             </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-expertises" class="section-view">
+                    
+                    <div id="exp-list">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+                            <h1>Centre d'Expertises & Services</h1>
+                            <button class="btn-massive-cta" style="font-size: 14px; padding: 12px 24px;" onclick="startExpertise()">
+                                <i class="fas fa-plus"></i> NOUVELLE DEMANDE
+                            </button>
+                        </div>
+                        <div class="bento-grid">
+                            <div class="glass-card" style="border-top: 4px solid var(--warning-neon);">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                                    <h3>Audit Sol & Agronomie</h3>
+                                    <span class="status-pill" style="background:rgba(255,170,0,0.2); color:var(--warning-neon);">En cours</span>
+                                </div>
+                                <p style="color:#aaa; font-size:13px; margin-bottom:20px;"><i class="fas fa-user"></i> Expert: Marc Arbogast</p>
+                                <button class="btn-outline" style="width:100%; justify-content:center;" onclick="startExpertise(5)">Suivre l'intervention</button>
+                            </div>
+                            <div class="glass-card" style="border-top: 4px solid var(--primary-neon);">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                                    <h3>Maintenance Robot VMS</h3>
+                                    <span class="status-pill" style="background:rgba(0,255,157,0.2); color:var(--primary-neon);">Clôturé</span>
+                                </div>
+                                <p style="color:#aaa; font-size:13px; margin-bottom:20px;"><i class="fas fa-calendar"></i> Janvier 2026</p>
+                                <button class="btn-outline" style="width:100%; justify-content:center;" onclick="openSimulatedPdf('Rapport_Maintenance_VMS.pdf', 'rapport')"><i class="fas fa-file-pdf"></i> Consulter le rapport</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="exp-wizard" style="display:none; max-width:1000px; margin:0 auto;">
+                        <button class="btn-outline" onclick="closeWizard()" style="margin-bottom:30px;"><i class="fas fa-arrow-left"></i> Annuler la demande</button>
+                        
+                        <div class="wizard-steps">
+                            <div class="w-step" id="ws1"><div class="w-dot">1</div><div style="font-size:11px; color:#aaa; margin-top:5px;">Service</div></div>
+                            <div class="w-step" id="ws2"><div class="w-dot">2</div><div style="font-size:11px; color:#aaa; margin-top:5px;">Expert</div></div>
+                            <div class="w-step" id="ws3"><div class="w-dot">3</div><div style="font-size:11px; color:#aaa; margin-top:5px;">Devis</div></div>
+                            <div class="w-step" id="ws4"><div class="w-dot">4</div><div style="font-size:11px; color:#aaa; margin-top:5px;">Contrat</div></div>
+                            <div class="w-step" id="ws5"><div class="w-dot">5</div><div style="font-size:11px; color:#aaa; margin-top:5px;">Paiement</div></div>
+                            <div class="w-step" id="ws6"><div class="w-dot">6</div><div style="font-size:11px; color:#aaa; margin-top:5px;">Rapport</div></div>
+                            <div class="w-step" id="ws7"><div class="w-dot">7</div><div style="font-size:11px; color:#aaa; margin-top:5px;">Avis</div></div>
+                        </div>
+
+                        <div class="glass-card" id="wizard-content" style="min-height:450px;">
+                            </div>
+
+                        <div style="display:flex; justify-content:space-between; margin-top:20px;">
+                            <button class="btn-outline" id="btn-prev" onclick="prevStep()">Précédent</button>
+                            <button class="btn-neon" id="btn-next" onclick="nextStep()">Suivant <i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-compte" class="section-view">
+                    <h1>Mon Compte Producteur</h1>
+                    <div class="glass-card" style="max-width:800px;">
+                        <div class="bento-grid" style="grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <label style="color:#aaa; font-size:12px; font-weight:bold;">Raison Sociale</label>
+                                <input type="text" class="input-field" value="GAEC DU VAL D'OR">
+                            </div>
+                            <div>
+                                <label style="color:#aaa; font-size:12px; font-weight:bold;">Numéro Adhérent</label>
+                                <input type="text" class="input-field" value="ADH-4589" readonly style="background:rgba(0,0,0,0.8); cursor:not-allowed;">
+                            </div>
+                            <div>
+                                <label style="color:#aaa; font-size:12px; font-weight:bold;">SIRET</label>
+                                <input type="text" class="input-field" value="123 456 789 00012">
+                            </div>
+                            <div>
+                                <label style="color:#aaa; font-size:12px; font-weight:bold;">Email de contact</label>
+                                <input type="email" class="input-field" value="j.delacroix@gaec-valdor.fr">
+                            </div>
+                            <div class="span-2">
+                                <label style="color:#aaa; font-size:12px; font-weight:bold;">Adresse de l'exploitation</label>
+                                <input type="text" class="input-field" value="Lieu-dit Les Pâturages, 69000 Lyon">
+                            </div>
+                        </div>
+                        <div style="text-align:right; margin-top:20px; border-top:1px solid rgba(255,255,255,0.1); padding-top:20px;">
+                            <button class="btn-neon" onclick="showNotification('Profil mis à jour avec succès !')"><i class="fas fa-save"></i> Enregistrer les modifications</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-contrats" class="section-view">
+                    <h1>La gestion de mes contrats</h1>
+                    <div class="glass-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:20px; margin-bottom:20px;">
+                            <div>
+                                <h2 style="margin:0; color:var(--primary-neon);">Contrat Laitier Premium 2026</h2>
+                                <div style="color:var(--text-muted); font-size:14px; margin-top:5px;"><i class="fas fa-barcode"></i> Réf: CTL-2026-895 | Validité: 31/12/2026</div>
+                            </div>
+                            <div class="status-pill" style="background:rgba(0,255,157,0.2); color:var(--primary-neon); font-size:14px; padding:10px 20px;">ACTIF</div>
+                        </div>
+                        
+                        <h3 style="margin-bottom:15px; font-size:16px;">Progression du Quota Annuel</h3>
+                        <div style="margin-bottom:10px; display:flex; justify-content:space-between; font-size:14px; font-weight:bold;">
+                            <span>Volume Réalisé: 145 000 L</span>
+                            <span>Objectif: 300 000 L</span>
+                        </div>
+                        <div style="width:100%; height:12px; background:rgba(255,255,255,0.1); border-radius:6px; margin-bottom:30px; overflow:hidden;">
+                            <div style="width:48%; height:100%; background:var(--gradient-main); box-shadow:0 0 10px var(--secondary-neon);"></div>
+                        </div>
+
+                        <div class="bento-grid">
+                            <div style="background:rgba(0,0,0,0.4); padding:20px; border-radius:15px; border:1px solid rgba(255,255,255,0.05);">
+                                <div style="font-size:12px; text-transform:uppercase; color:#aaa; margin-bottom:5px;">Prix de base garanti</div>
+                                <div style="font-weight:800; font-size:24px; color:white;">450 € <span style="font-size:14px; color:#aaa; font-weight:normal;">/ 1000L</span></div>
+                            </div>
+                             <div style="background:rgba(0,255,157,0.1); padding:20px; border-radius:15px; border:1px solid rgba(0,255,157,0.2);">
+                                <div style="font-size:12px; text-transform:uppercase; color:var(--primary-neon); margin-bottom:5px;">Prime Qualité A+</div>
+                                <div style="font-weight:800; font-size:24px; color:white;">+ 25 € <span style="font-size:14px; color:#aaa; font-weight:normal;">/ 1000L</span></div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:20px;">
+                            <button class="btn-outline" onclick="openSimulatedPdf('Contrat_Laitier_Signe.pdf', 'contrat')"><i class="fas fa-file-pdf"></i> Consulter le document officiel signé</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-tournees" class="section-view">
+                    <h1>Mes tournées & Logistique</h1>
+                    <div class="bento-grid">
+                        <div class="glass-card span-2">
+                            <h2 style="border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:15px; margin-bottom:20px;">Prochains Passages Prévus</h2>
+                            
+                            <div style="display:flex; align-items:center; gap:20px; background:rgba(0,255,157,0.1); padding:20px; border-radius:15px; border-left:5px solid var(--primary-neon); margin-bottom:15px;">
+                                <div style="background:var(--bg-dark); padding:10px 20px; border-radius:10px; text-align:center; min-width:120px;">
+                                    <div style="color:var(--primary-neon); font-size:12px; font-weight:bold; text-transform:uppercase;">Demain</div>
+                                    <div style="font-size:24px; font-weight:bold; color:white;">06:00</div>
+                                </div>
+                                <div style="flex:1;">
+                                    <div style="font-weight:bold; font-size:18px;">Ramassage Lait Matin</div>
+                                    <div style="color:#aaa; font-size:14px; margin-top:5px;"><i class="fas fa-truck"></i> Citerne #03 (Compartiment A)</div>
+                                </div>
+                                <span class="status-pill" style="background:rgba(255,255,255,0.1); color:white;">Confirmé</span>
+                            </div>
+
+                            <div style="display:flex; align-items:center; gap:20px; background:rgba(255,255,255,0.05); padding:20px; border-radius:15px; border-left:5px solid #555;">
+                                <div style="background:rgba(0,0,0,0.5); padding:10px 20px; border-radius:10px; text-align:center; min-width:120px;">
+                                    <div style="color:#aaa; font-size:12px; font-weight:bold; text-transform:uppercase;">15 Fév</div>
+                                    <div style="font-size:24px; font-weight:bold; color:white;">18:00</div>
+                                </div>
+                                <div style="flex:1;">
+                                    <div style="font-weight:bold; font-size:18px;">Ramassage Lait Soir</div>
+                                    <div style="color:#aaa; font-size:14px; margin-top:5px;"><i class="fas fa-truck"></i> Citerne #02 (Compartiment B)</div>
+                                </div>
+                                <span class="status-pill" style="background:rgba(255,170,0,0.2); color:var(--warning-neon);">Planifié</span>
+                            </div>
+                        </div>
+
+                        <div class="glass-card" style="background:var(--secondary-neon); color:black;">
+                            <h2 style="color:black; margin-bottom:20px;">Votre Chauffeur Référent</h2>
+                            <div style="display:flex; align-items:center; gap:20px;">
+                                <div style="width:70px; height:70px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:30px; color:var(--secondary-neon);"><i class="fas fa-user"></i></div>
+                                <div>
+                                    <div style="font-weight:800; font-size:20px;">Michel R.</div>
+                                    <div style="font-weight:600; margin-top:5px;"><i class="fas fa-phone"></i> 06 12 34 56 78</div>
+                                </div>
+                            </div>
+                            <div style="margin-top:30px; padding:15px; background:rgba(0,0,0,0.1); border-radius:10px; font-size:13px; font-weight:600;">
+                                Note: Les camions Easy-Agri roulent au biogaz pour réduire notre empreinte carbone commune.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-bons" class="section-view">
+                    <h1>Mes bons de collecte</h1>
+                    <div class="glass-card">
+                        <table style="width:100%; text-align:left;">
+                            <thead>
+                                <tr>
+                                    <th>Référence</th>
+                                    <th>Date & Heure</th>
+                                    <th>Produit</th>
+                                    <th>Volume Quantifié</th>
+                                    <th>Analyse (ATB)</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="transition:0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">
+                                    <td><strong style="color:white;">#BC-2026-895</strong></td>
+                                    <td>12/02/2026 - 06:15</td>
+                                    <td>Lait de Vache</td>
+                                    <td style="color:var(--primary-neon); font-weight:bold; font-size:16px;">850 L</td>
+                                    <td><span class="status-pill" style="background:rgba(0,255,157,0.2); color:var(--primary-neon);">Négatif</span></td>
+                                    <td><button class="btn-outline" style="padding:6px 15px; font-size:11px;" onclick="openSimulatedPdf('Bon_Collecte_895.pdf', 'bon')"><i class="fas fa-file-pdf"></i> Ouvrir</button></td>
+                                </tr>
+                                <tr style="transition:0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">
+                                    <td><strong style="color:white;">#BC-2026-892</strong></td>
+                                    <td>10/02/2026 - 18:30</td>
+                                    <td>Lait de Vache</td>
+                                    <td style="color:var(--primary-neon); font-weight:bold; font-size:16px;">820 L</td>
+                                    <td><span class="status-pill" style="background:rgba(0,255,157,0.2); color:var(--primary-neon);">Négatif</span></td>
+                                    <td><button class="btn-outline" style="padding:6px 15px; font-size:11px;" onclick="openSimulatedPdf('Bon_Collecte_892.pdf', 'bon')"><i class="fas fa-file-pdf"></i> Ouvrir</button></td>
+                                </tr>
+                                 <tr style="transition:0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">
+                                    <td><strong style="color:white;">#BC-2026-880</strong></td>
+                                    <td>08/02/2026 - 06:10</td>
+                                    <td>Lait de Vache</td>
+                                    <td style="color:var(--primary-neon); font-weight:bold; font-size:16px;">840 L</td>
+                                    <td><span class="status-pill" style="background:rgba(0,255,157,0.2); color:var(--primary-neon);">Négatif</span></td>
+                                    <td><button class="btn-outline" style="padding:6px 15px; font-size:11px;" onclick="openSimulatedPdf('Bon_Collecte_880.pdf', 'bon')"><i class="fas fa-file-pdf"></i> Ouvrir</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="view-reglements" class="section-view">
+                    <h1>Finances & Règlements</h1>
+                    <div class="bento-grid">
+                        <div class="glass-card span-2">
+                            <h2 style="margin-bottom:20px;">Historique des Transactions (Quinzaine)</h2>
+                            <table>
+                                <thead><tr><th>Date</th><th>Description</th><th>Montant</th><th>Type</th><th>Document</th></tr></thead>
+                                <tbody>
+                                    <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                                        <td>15/01/2026</td>
+                                        <td>Règlement Lait - 2ème Quinzaine Décembre</td>
+                                        <td style="color:var(--primary-neon); font-weight:bold; font-size:16px;">+ 4 120,00 €</td>
+                                        <td><span class="status-pill" style="background:rgba(255,255,255,0.1); color:white;"><i class="fas fa-arrow-down"></i> Virement Reçu</span></td>
+                                        <td><button class="btn-outline" style="padding:6px 15px; font-size:11px;" onclick="openSimulatedPdf('Facture_Achat_Lait_Q2.pdf', 'facture')"><i class="fas fa-file-invoice"></i> Détails</button></td>
+                                    </tr>
+                                    <tr style="border-bottom:1px solid rgba(255,255,255,0.05); background: rgba(255,71,87,0.05);">
+                                        <td>10/01/2026</td>
+                                        <td>Facture Service Expertise - Analyse Sols</td>
+                                        <td style="color:var(--danger); font-weight:bold; font-size:16px;">- 450,00 €</td>
+                                        <td><span class="status-pill" style="background:rgba(255,71,87,0.1); color:var(--danger);"><i class="fas fa-arrow-up"></i> Prélèvement</span></td>
+                                        <td><button class="btn-outline" style="padding:6px 15px; font-size:11px;" onclick="openSimulatedPdf('Facture_Expertise_01.pdf', 'facture_service')"><i class="fas fa-file-invoice"></i> Détails</button></td>
+                                    </tr>
+                                     <tr>
+                                        <td>02/01/2026</td>
+                                        <td>Règlement Lait - 1ère Quinzaine Décembre</td>
+                                        <td style="color:var(--primary-neon); font-weight:bold; font-size:16px;">+ 3 980,00 €</td>
+                                        <td><span class="status-pill" style="background:rgba(255,255,255,0.1); color:white;"><i class="fas fa-arrow-down"></i> Virement Reçu</span></td>
+                                        <td><button class="btn-outline" style="padding:6px 15px; font-size:11px;" onclick="openSimulatedPdf('Facture_Achat_Lait_Q1.pdf', 'facture')"><i class="fas fa-file-invoice"></i> Détails</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="glass-card" style="background:var(--accent-neon); color:white;">
+                            <h2 style="color:white; margin-bottom:20px;">Coordonnées Bancaires</h2>
+                            <div style="background:rgba(0,0,0,0.3); padding:20px; border-radius:15px;">
+                                <div style="font-size:12px; text-transform:uppercase; color:#ddd; margin-bottom:10px;">IBAN Enregistré</div>
+                                <div style="font-family:monospace; font-size:20px; letter-spacing:2px; font-weight:bold; margin-bottom:15px;">FR76 3000 4000 5000</div>
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <div style="font-weight:bold;">CREDIT AGRICOLE</div>
+                                    <i class="fas fa-university" style="font-size:24px; opacity:0.5;"></i>
+                                </div>
+                            </div>
+                            <p style="font-size:12px; margin-top:20px; opacity:0.8;">Ce compte est utilisé pour verser les revenus de la collecte de lait et prélever les services d'expertise.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-echanges" class="section-view">
+                    <h1>Mes Échanges & Support</h1>
+                    <div class="glass-card" style="height:600px; display:flex; flex-direction:column; padding:0;">
+                        <div style="padding:20px; background:rgba(0,0,0,0.5); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:15px;">
+                            <div style="width:40px; height:40px; background:var(--primary-neon); border-radius:50%; display:flex; align-items:center; justify-content:center; color:black; font-size:20px;"><i class="fas fa-headset"></i></div>
+                            <div>
+                                <h3 style="margin:0; font-size:16px;">Conseiller Easy-Agri</h3>
+                                <div style="color:var(--primary-neon); font-size:12px; font-weight:bold;"><i class="fas fa-circle" style="font-size:8px;"></i> En ligne</div>
+                            </div>
+                        </div>
+
+                        <div id="chat-window" style="flex:1; padding:30px; overflow-y:auto; display:flex; flex-direction:column; gap:20px;">
+                            <div style="align-self:flex-start; background:rgba(255,255,255,0.1); padding:15px 20px; border-radius:0 20px 20px 20px; max-width:70%; border:1px solid rgba(255,255,255,0.05);">
+                                Bonjour M. Delacroix, je suis votre conseiller dédié. Avez-vous une question concernant votre dernière collecte ou un service d'expertise ?
+                                <div style="font-size:10px; color:#888; margin-top:8px;">09:00</div>
+                            </div>
+                        </div>
+
+                        <div style="padding:20px; background:rgba(0,0,0,0.5); border-top:1px solid rgba(255,255,255,0.1); display:flex; gap:15px;">
+                            <input type="text" id="chat-input" class="input-field" style="margin:0; flex:1; border-radius:30px; padding:15px 25px;" placeholder="Tapez votre message ici..." onkeypress="if(event.key === 'Enter') envoyerMessage()">
+                            <button class="btn-neon" style="border-radius:50%; width:50px; height:50px; padding:0; justify-content:center;" onclick="envoyerMessage()"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <div class="pdf-modal" id="pdf-viewer">
+        <div class="pdf-container">
+            <div class="pdf-header">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <i class="fas fa-file-pdf" style="color:var(--danger); font-size:24px;"></i>
+                    <h3 style="color:white; margin:0;" id="pdf-title">Document.pdf</h3>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-outline" style="padding:8px 15px; font-size:12px;" onclick="showNotification('Téléchargement du document lancé')"><i class="fas fa-download"></i> Enregistrer</button>
+                    <button class="btn-outline" style="padding:8px 15px; font-size:12px; border-color:var(--danger); color:var(--danger);" onclick="document.getElementById('pdf-viewer').style.display='none'"><i class="fas fa-times"></i> Fermer</button>
+                </div>
+            </div>
+            <div class="pdf-content">
+                <div class="pdf-page" id="pdf-body">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast-msg" style="position:fixed; bottom:30px; right:30px; background:var(--primary-neon); color:black; font-weight:bold; padding:15px 25px; border-radius:12px; box-shadow:0 10px 30px rgba(0,255,157,0.4); transform:translateY(100px); opacity:0; transition:0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index:9999; display:flex; align-items:center; gap:10px;">
+        <i class="fas fa-check-circle" style="font-size:20px;"></i> <span id="toast-text">Message</span>
+    </div>
+
+    <script>
+        // --- 1. FONCTIONS GLOBALES ---
+        
+        function showNotification(msg) {
+            const t = document.getElementById('toast-msg');
+            document.getElementById('toast-text').innerText = msg;
+            t.style.transform = 'translateY(0)';
+            t.style.opacity = '1';
+            setTimeout(() => {
+                t.style.transform = 'translateY(100px)';
+                t.style.opacity = '0';
+            }, 3000);
+        }
+
+        function nav(viewId, element) {
+            // Gestion Menu actif
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            element.classList.add('active');
+            
+            // Gestion Vues (Sections)
+            document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
+            document.getElementById('view-' + viewId).classList.add('active');
+            
+            // Mise à jour Titre header
+            document.getElementById('page-title').innerText = element.innerText;
+        }
+
+        // --- 2. LOGIQUE DU CHAT (MESSAGERIE) ---
+        function envoyerMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatWindow = document.getElementById('chat-window');
+
+            // Bulle Utilisateur
+            const userHtml = `
+                <div style="align-self:flex-end; background:var(--secondary-neon); color:black; padding:15px 20px; border-radius:20px 0 20px 20px; max-width:70%; font-weight:500;">
+                    ${message}
+                    <div style="font-size:10px; color:rgba(0,0,0,0.5); margin-top:8px; text-align:right;">À l'instant</div>
+                </div>
+            `;
+            chatWindow.insertAdjacentHTML('beforeend', userHtml);
+            input.value = '';
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+
+            // Réponse Bot (Simulation)
+            setTimeout(() => {
+                const botHtml = `
+                    <div style="align-self:flex-start; background:rgba(255,255,255,0.1); padding:15px 20px; border-radius:0 20px 20px 20px; max-width:70%; border:1px solid rgba(255,255,255,0.05); animation:fadeIn 0.5s ease;">
+                        Votre demande a bien été prise en compte. Un gestionnaire Easy-Agri va analyser le sujet "<em>${message.substring(0, 15)}...</em>" et vous répondre dans l'heure.
+                        <div style="font-size:10px; color:#888; margin-top:8px;">À l'instant</div>
+                    </div>
+                `;
+                chatWindow.insertAdjacentHTML('beforeend', botHtml);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            }, 1500);
+        }
+
+        // --- 3. MOTEUR CHART.JS (TABLEAU DE BORD BUSINESS) ---
+        let businessChart = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const ctx = document.getElementById('businessChart').getContext('2d');
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.font.family = 'Space Grotesk';
+
+            businessChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'],
+                    datasets: [{
+                        label: "Chiffre d'Affaires Laitier (€)",
+                        data: [32000, 36000, 34500, 40080],
+                        borderColor: '#00b8ff',
+                        backgroundColor: 'rgba(0, 184, 255, 0.1)',
+                        borderWidth: 4,
+                        fill: true,
+                        tension: 0.4, // Courbe douce
+                        pointBackgroundColor: '#00ff9d',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false, backgroundColor: 'rgba(0,0,0,0.9)', titleColor: '#00ff9d', bodyFont: {size: 16, weight:'bold'}, padding: 15 } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false } },
+                        x: { grid: { display: false, drawBorder: false } }
+                    },
+                    interaction: { mode: 'nearest', axis: 'x', intersect: false }
+                }
+            });
+        });
+
+        function updateChart(period, buttonElement) {
+            // Gestion UI Boutons
+            document.querySelectorAll('.chart-btn').forEach(btn => {
+                btn.style.background = 'transparent';
+                btn.style.color = 'white';
+            });
+            buttonElement.style.background = 'rgba(255,255,255,0.1)';
+
+            // Mise à jour des données
+            let labels, data, caText;
+            if(period === 'week') {
+                labels = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+                data = [4500, 4800, 4200, 5100, 4900, 5300, 5500];
+                caText = "34 300 €";
+            } else if (period === 'month') {
+                labels = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'];
+                data = [32000, 36000, 34500, 40080];
+                caText = "142 580 €";
+            } else {
+                labels = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'];
+                data = [135000, 142580, 140000, 150000, 155000, 160000];
+                caText = "882 580 €";
+            }
+
+            businessChart.data.labels = labels;
+            businessChart.data.datasets[0].data = data;
+            businessChart.update();
+            
+            // Animation du chiffre
+            document.getElementById('kpi-ca').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('kpi-ca').innerText = caText;
+                document.getElementById('kpi-ca').style.opacity = '1';
+            }, 200);
+        }
+
+        // --- 4. SIMULATEUR DE PDF ---
+        function openSimulatedPdf(filename, docType) {
+            document.getElementById('pdf-title').innerText = filename;
+            const pdfBody = document.getElementById('pdf-body');
+            
+            let htmlContent = `
+                <div style="text-align:right; font-size:12px; color:#666; margin-bottom:40px; font-family:sans-serif;">Édité le ${new Date().toLocaleDateString()}</div>
+                <div style="text-align:center; border-bottom:2px solid black; padding-bottom:20px; margin-bottom:40px;">
+            `;
+
+            if (docType === 'bon') {
+                htmlContent += `
+                    <h1 style="font-size:28px; color:black; text-transform:uppercase;">Bon de Collecte</h1>
+                    <p style="font-size:14px; margin-top:10px;">Référence: ${filename.split('.')[0]}</p>
+                </div>
+                <p><strong>Producteur :</strong> GAEC DU VAL D'OR (N° ADH-4589)</p>
+                <p><strong>Transporteur :</strong> Easy-Agri Logistique</p>
+                <table style="width:100%; border-collapse:collapse; margin-top:40px; font-family:sans-serif;">
+                    <tr style="background:#eee;"><th style="border:1px solid #000; padding:12px; color:black;">Désignation Produit</th><th style="border:1px solid #000; padding:12px; color:black;">Volume (Litres)</th><th style="border:1px solid #000; padding:12px; color:black;">Température (°C)</th></tr>
+                    <tr><td style="border:1px solid #000; padding:12px; color:black;">Lait de Vache Cru</td><td style="border:1px solid #000; padding:12px; color:black; font-weight:bold; text-align:center;">850 L</td><td style="border:1px solid #000; padding:12px; color:black; text-align:center;">3.8 °C</td></tr>
+                </table>
+                <p style="margin-top:40px; font-size:16px;">Résultat Test Antibiotique Rapide : <strong style="color:green;">NÉGATIF</strong></p>
+                <div style="margin-top:80px; display:flex; justify-content:space-between;">
+                    <div style="text-align:center;">Visa Producteur<br><br><span style="font-family:'Cursive', cursive; font-size:24px;">J. Delacroix</span></div>
+                    <div style="text-align:center;">Visa Chauffeur<br><br><img src="https://upload.wikimedia.org/wikipedia/commons/e/e4/Signature_sample.svg" style="width:120px; opacity:0.8;"></div>
+                </div>`;
+            } 
+            else if (docType === 'facture') {
+                htmlContent += `
+                    <h1 style="font-size:28px; color:black; text-transform:uppercase;">Relevé d'Achat de Lait</h1>
+                    <p style="font-size:14px; margin-top:10px;">Période : Décembre 2025</p>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:40px;">
+                    <div><strong>ACHETEUR :</strong><br>Easy-Agri Coopérative<br>35 Allée Bellecourt<br>69000 Lyon</div>
+                    <div style="text-align:right;"><strong>VENDEUR :</strong><br>GAEC DU VAL D'OR<br>Lieu-dit Les Pâturages<br>69000 Lyon</div>
+                </div>
+                <table style="width:100%; border-collapse:collapse; font-family:sans-serif;">
+                    <tr style="background:#eee;"><th style="border:1px solid #000; padding:10px; color:black;">Description</th><th style="border:1px solid #000; padding:10px; color:black;">Volume</th><th style="border:1px solid #000; padding:10px; color:black;">Prix de Base</th><th style="border:1px solid #000; padding:10px; color:black;">Total</th></tr>
+                    <tr><td style="border:1px solid #000; padding:10px; color:black;">Collecte Lait de Vache</td><td style="border:1px solid #000; padding:10px; color:black; text-align:right;">12 450 L</td><td style="border:1px solid #000; padding:10px; color:black; text-align:right;">450 € / 1000L</td><td style="border:1px solid #000; padding:10px; color:black; text-align:right;">5 602.50 €</td></tr>
+                    <tr><td style="border:1px solid #000; padding:10px; color:black;">Prime Qualité A+ (TB/TP)</td><td style="border:1px solid #000; padding:10px; color:black; text-align:right;">-</td><td style="border:1px solid #000; padding:10px; color:black; text-align:right;">+ 25 € / 1000L</td><td style="border:1px solid #000; padding:10px; color:black; text-align:right;">311.25 €</td></tr>
+                    <tr style="font-weight:bold; font-size:18px;"><td colspan="3" style="border:1px solid #000; padding:15px; color:black; text-align:right;">NET À PAYER (Versé sur IBAN FR76***)</td><td style="border:1px solid #000; padding:15px; color:black; text-align:right;">5 913.75 €</td></tr>
+                </table>`;
+            }
+            else if (docType === 'contrat') {
+                 htmlContent += `
+                    <h1 style="font-size:28px; color:black; text-transform:uppercase;">Contrat Cadre Laitier 2026</h1>
+                </div>
+                <p style="text-align:justify; line-height:1.6; font-size:16px;">
+                    <strong>ENTRE LES SOUSSIGNÉS :</strong><br><br>
+                    <strong>La Coopérative Easy-Agri</strong>, dont le siège social est situé au 35 allée Bellecourt, 69000 Lyon, représentée par M. Alphonse Grillet.<br>
+                    ET<br>
+                    <strong>Le GAEC du Val d'Or</strong>, numéro d'adhérent 4589.<br><br>
+                    <strong>Article 1 : Engagement de volume</strong><br>
+                    Le producteur s'engage à livrer un volume annuel de 300 000 Litres de lait de vache répondant aux standards de qualité définis par la coopérative.<br><br>
+                    <strong>Article 2 : Tarification</strong><br>
+                    Le prix de base est fixé à 450 € les 1000 Litres, soumis à variation trimestrielle selon l'indice des marchés agricoles.<br><br>
+                </p>
+                <div style="margin-top:100px; display:flex; justify-content:space-between; font-family:sans-serif;">
+                    <div style="text-align:center;">Pour Easy-Agri<br><br><img src="https://upload.wikimedia.org/wikipedia/commons/e/e4/Signature_sample.svg" style="width:150px;"></div>
+                    <div style="text-align:center;">Pour le Producteur<br><br><span style="font-family:'Cursive', cursive; font-size:24px;">J. Delacroix</span></div>
+                </div>`;
+            }
+            else if (docType === 'rapport') {
+                htmlContent += `
+                    <h1 style="font-size:28px; color:black; text-transform:uppercase;">Rapport d'Expertise</h1>
+                    <p style="font-size:14px; margin-top:10px;">Intervenant : Thomas Richard (Certifié Maintenance)</p>
+                </div>
+                <h3 style="color:black; margin-top:30px;">1. CONTEXTE DE L'INTERVENTION</h3>
+                <p style="line-height:1.6;">Le producteur a signalé une baisse de la vitesse de traite sur le robot VMS n°2, suspectant un problème de détection laser.</p>
+                <h3 style="color:black; margin-top:30px;">2. OPÉRATIONS RÉALISÉES</h3>
+                <ul style="line-height:1.6; padding-left:20px;">
+                    <li>Nettoyage complet et recalibrage de la lentille laser du bras robotisé.</li>
+                    <li>Remplacement préventif des 4 manchons trayeurs (usure > 2000 traites constatée).</li>
+                    <li>Mise à jour logicielle du système central (Version 4.5 installée).</li>
+                </ul>
+                <h3 style="color:black; margin-top:30px;">3. CONCLUSION & PRÉCONISATIONS</h3>
+                <p style="line-height:1.6; font-weight:bold; color:green;">Le robot est 100% opérationnel.</p>
+                <p style="line-height:1.6;">Une amélioration de la vitesse d'accrochage de +15% a été mesurée lors des tests. Il est conseillé de vérifier les filtres à lait toutes les semaines.</p>
+                <div style="margin-top:80px; text-align:right;">
+                    <p>Fait pour valoir ce que de droit.</p>
+                    <div style="font-family:'Cursive', cursive; font-size:24px; margin-top:10px;">T. Richard</div>
+                </div>`;
+            }
+            else {
+                htmlContent += `<h1 style="color:black;">Document Facture Expertise</h1><p>Montant: 450€ - Prestation d'analyse des sols.</p>`;
+            }
+
+            pdfBody.innerHTML = htmlContent;
+            document.getElementById('pdf-viewer').style.display = 'flex';
+        }
+
+        // --- 5. LOGIQUE DU WIZARD D'EXPERTISE (LE TUNNEL A->Z) ---
+        let wizStep = 1;
+        let selectedServiceData = null; // {type, name}
+        let selectedExpertData = null; // {name, job, price, img}
+
+        function startExpertise(forceStep = 1) {
+            nav('expertises', document.getElementById('nav-exp'));
+            document.getElementById('exp-list').style.display = 'none';
+            document.getElementById('exp-wizard').style.display = 'block';
+            wizStep = forceStep;
+            renderWizard();
+        }
+
+        function closeWizard() {
+            document.getElementById('exp-list').style.display = 'block';
+            document.getElementById('exp-wizard').style.display = 'none';
+            // Reset state
+            selectedServiceData = null;
+            selectedExpertData = null;
+            wizStep = 1;
+        }
+
+        function selectServiceCard(type, name, cardElement) {
+            selectedServiceData = {type, name};
+            document.querySelectorAll('.service-card').forEach(el => el.classList.remove('sel'));
+            cardElement.classList.add('sel');
+        }
+
+        function selectExpertCard(name, job, price, img, cardElement) {
+            selectedExpertData = {name, job, price, img};
+            document.querySelectorAll('.expert-card').forEach(el => el.style.borderColor = 'transparent');
+            cardElement.style.borderColor = 'var(--primary-neon)';
+            cardElement.style.boxShadow = '0 0 20px rgba(0,255,157,0.3)';
+        }
+
+        function nextStep() {
+            if (wizStep === 1 && !selectedServiceData) return showNotification("Veuillez d'abord sélectionner un domaine d'expertise.");
+            if (wizStep === 2 && !selectedExpertData) return showNotification("Veuillez choisir un expert en cliquant dessus.");
+
+            if (wizStep < 7) {
+                wizStep++;
+                renderWizard();
+            } else {
+                showNotification("Merci ! Votre évaluation a été enregistrée.");
+                setTimeout(() => closeWizard(), 1000);
+            }
+        }
+
+        function prevStep() {
+            if (wizStep > 1) {
+                wizStep--;
+                renderWizard();
+            }
+        }
+
+        // Fonction Globale rattachée à Window pour les étoiles (évite les bugs)
+        window.rateStar = function(num) {
+            for(let i=1; i<=5; i++) {
+                const star = document.getElementById('star-'+i);
+                if(i <= num) {
+                    star.style.color = 'var(--warning-neon)';
+                    star.style.textShadow = '0 0 15px var(--warning-neon)';
+                } else {
+                    star.style.color = '#444';
+                    star.style.textShadow = 'none';
+                }
+            }
+        };
+
+        function renderWizard() {
+            // Mise à jour de la barre de progression visuelle
+            for(let i=1; i<=7; i++) {
+                const stepEl = document.getElementById('ws'+i);
+                stepEl.className = 'w-step'; // reset
+                if (i < wizStep) stepEl.classList.add('done');
+                if (i === wizStep) stepEl.classList.add('active');
+                
+                // Icône Check pour les étapes terminées
+                const dot = stepEl.querySelector('.w-dot');
+                if (i < wizStep) {
+                    dot.innerHTML = '<i class="fas fa-check"></i>';
+                } else {
+                    dot.innerHTML = i;
+                }
+            }
+
+            // Affichage des boutons
+            document.getElementById('btn-prev').style.visibility = (wizStep === 1) ? 'hidden' : 'visible';
+            
+            const btnNext = document.getElementById('btn-next');
+            btnNext.style.display = 'inline-flex';
+            if(wizStep === 6) {
+                btnNext.innerHTML = 'Ouvrir le Rapport <i class="fas fa-file-pdf"></i>';
+                btnNext.onclick = () => { 
+                    openSimulatedPdf('Rapport_' + selectedExpertData.name.replace(/ /g,'_') + '.pdf', 'rapport'); 
+                    setTimeout(() => { btnNext.innerHTML = 'Aller à l\'évaluation <i class="fas fa-arrow-right"></i>'; btnNext.onclick = nextStep; }, 500);
+                };
+            } else if(wizStep === 7) {
+                btnNext.innerHTML = 'Envoyer l\'évaluation <i class="fas fa-paper-plane"></i>';
+                btnNext.onclick = nextStep;
+            } else {
+                btnNext.innerHTML = 'Suivant <i class="fas fa-chevron-right"></i>';
+                btnNext.onclick = nextStep;
+            }
+
+            const content = document.getElementById('wizard-content');
+            content.innerHTML = '';
+
+            // ETAPE 1: CATALOGUE SERVICES
+            if (wizStep === 1) {
+                content.innerHTML = `
+                    <h2 style="text-align:center; font-size:28px; margin-bottom:40px;">Sur quel domaine souhaitez-vous être accompagné ?</h2>
+                    <div class="bento-grid" style="padding:0 40px;">
+                        
+                        <div class="service-card ${selectedServiceData?.type==='veto' ? 'sel':''}" onclick="selectServiceCard('veto', 'Santé & Qualité Lait', this)">
+                            <img src="https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=crop&w=400" style="width:100%; height:100%; object-fit:cover; opacity:0.6;">
+                            <div style="position:absolute; inset:0; background:linear-gradient(to top, black, transparent); display:flex; flex-direction:column; justify-content:flex-end; padding:20px;">
+                                <h3 style="color:white; margin-bottom:5px;">Santé & Lait</h3>
+                                <p style="font-size:12px; color:#aaa;">Qualité du lait, cellules, nutrition.</p>
+                            </div>
+                        </div>
+
+                        <div class="service-card ${selectedServiceData?.type==='agro' ? 'sel':''}" onclick="selectServiceCard('agro', 'Agronomie & Sols', this)">
+                            <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=400" style="width:100%; height:100%; object-fit:cover; opacity:0.6;">
+                            <div style="position:absolute; inset:0; background:linear-gradient(to top, black, transparent); display:flex; flex-direction:column; justify-content:flex-end; padding:20px;">
+                                <h3 style="color:white; margin-bottom:5px;">Agronomie & Sols</h3>
+                                <p style="font-size:12px; color:#aaa;">Analyses de terres, rendement fourrage.</p>
+                            </div>
+                        </div>
+
+                        <div class="service-card ${selectedServiceData?.type==='robot' ? 'sel':''}" onclick="selectServiceCard('robot', 'Maintenance Robotique', this)">
+                            <img src="https://images.unsplash.com/photo-1581092921461-eab62e97a782?auto=format&fit=crop&w=400" style="width:100%; height:100%; object-fit:cover; opacity:0.6;">
+                            <div style="position:absolute; inset:0; background:linear-gradient(to top, black, transparent); display:flex; flex-direction:column; justify-content:flex-end; padding:20px;">
+                                <h3 style="color:white; margin-bottom:5px;">Robots & Machines</h3>
+                                <p style="font-size:12px; color:#aaa;">Réglages salle de traite, maintenance.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // ETAPE 2: CHOIX DE L'EXPERT (LOGIQUE CONDITIONNELLE)
+            else if (wizStep === 2) {
+                let expertsHTML = "";
+                
+                if (selectedServiceData.type === 'veto') {
+                    expertsHTML += `
+                        <div class="glass-card expert-card" style="display:flex; gap:20px; align-items:center; cursor:pointer; border:2px solid transparent; ${selectedExpertData?.name==='Dr. Élodie Gossuin'?'border-color:var(--primary-neon);':''}" onclick="selectExpertCard('Dr. Élodie Gossuin', 'Vétérinaire Conseil', 2200, 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=150', this)">
+                            <img src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=150" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">
+                            <div style="flex:1;">
+                                <h3 style="font-size:20px;">Dr. Élodie Gossuin</h3>
+                                <div style="color:var(--primary-neon); font-size:13px; font-weight:bold; margin-bottom:5px;">Vétérinaire Conseil</div>
+                                <p style="font-size:13px; color:#aaa;">Diplômée ENV Alfort. Experte en baisse cellulaire et santé mammaire.</p>
+                            </div>
+                            <div style="font-size:24px; font-weight:800; color:white;">2 200 € <span style="font-size:12px; font-weight:normal; color:#aaa;">/ sem</span></div>
+                        </div>
+                        <div class="glass-card expert-card" style="display:flex; gap:20px; align-items:center; cursor:pointer; margin-top:20px; border:2px solid transparent; ${selectedExpertData?.name==='Dr. Antoine Dupont'?'border-color:var(--primary-neon);':''}" onclick="selectExpertCard('Dr. Antoine Dupont', 'Vétérinaire Spécialisé', 2000, 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=150', this)">
+                            <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=150" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">
+                            <div style="flex:1;">
+                                <h3 style="font-size:20px;">Dr. Antoine Dupont</h3>
+                                <div style="color:var(--primary-neon); font-size:13px; font-weight:bold; margin-bottom:5px;">Vétérinaire Spécialisé</div>
+                                <p style="font-size:13px; color:#aaa;">Spécialiste nutrition et boiteries. Intervient sur toute la région Rhône-Alpes.</p>
+                            </div>
+                            <div style="font-size:24px; font-weight:800; color:white;">2 000 € <span style="font-size:12px; font-weight:normal; color:#aaa;">/ sem</span></div>
+                        </div>
+                    `;
+                } else if (selectedServiceData.type === 'agro') {
+                    expertsHTML += `
+                        <div class="glass-card expert-card" style="display:flex; gap:20px; align-items:center; cursor:pointer; border:2px solid transparent; ${selectedExpertData?.name==='Marc Arbogast'?'border-color:var(--primary-neon);':''}" onclick="selectExpertCard('Marc Arbogast', 'Ingénieur Agronome', 1800, 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150', this)">
+                            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">
+                            <div style="flex:1;">
+                                <h3 style="font-size:20px;">Marc Arbogast</h3>
+                                <div style="color:var(--secondary-neon); font-size:13px; font-weight:bold; margin-bottom:5px;">Ingénieur Agronome</div>
+                                <p style="font-size:13px; color:#aaa;">AgroParisTech. Spécialiste sols vivants et rotations culturales.</p>
+                            </div>
+                            <div style="font-size:24px; font-weight:800; color:white;">1 800 € <span style="font-size:12px; font-weight:normal; color:#aaa;">/ sem</span></div>
+                        </div>
+                    `;
+                } else {
+                     expertsHTML += `
+                        <div class="glass-card expert-card" style="display:flex; gap:20px; align-items:center; cursor:pointer; border:2px solid transparent; ${selectedExpertData?.name==='Thomas Richard'?'border-color:var(--primary-neon);':''}" onclick="selectExpertCard('Thomas Richard', 'Expert Robotique', 1500, 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150', this)">
+                            <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">
+                            <div style="flex:1;">
+                                <h3 style="font-size:20px;">Thomas Richard</h3>
+                                <div style="color:var(--accent-neon); font-size:13px; font-weight:bold; margin-bottom:5px;">Technicien Expert</div>
+                                <p style="font-size:13px; color:#aaa;">Certifié sur les installations VMS. Réglage fin pour préserver les trayons.</p>
+                            </div>
+                            <div style="font-size:24px; font-weight:800; color:white;">1 500 € <span style="font-size:12px; font-weight:normal; color:#aaa;">/ sem</span></div>
+                        </div>
+                    `;
+                }
+
+                content.innerHTML = `
+                    <h2 style="text-align:center; margin-bottom:10px;">Le catalogue d'experts : ${selectedServiceData.name}</h2>
+                    <p style="text-align:center; color:#aaa; margin-bottom:30px;">Cliquez sur la carte d'un expert pour le sélectionner.</p>
+                    <div style="max-width:800px; margin:0 auto; width:100%;">
+                        ${expertsHTML}
+                    </div>
+                `;
+            }
+
+            // ETAPE 3: DEVIS
+            else if (wizStep === 3) {
+                const totalTTC = (selectedExpertData.price * 1.2).toFixed(2);
+                content.innerHTML = `
+                    <h2 style="text-align:center; margin-bottom:30px;">3. Validation de la proposition</h2>
+                    
+                    <div style="background:white; color:black; padding:40px; border-radius:15px; font-family:'Courier New', monospace; max-width:600px; margin:0 auto; box-shadow:0 10px 30px rgba(255,255,255,0.1);">
+                        <h3 style="border-bottom:2px solid black; padding-bottom:15px; margin-bottom:20px; font-size:24px;">DEVIS OFFICIEL N° 2026-EXP-890</h3>
+                        <p style="font-size:16px;"><strong>Intervenant :</strong> ${selectedExpertData.name} (${selectedExpertData.job})</p>
+                        <p style="font-size:16px;"><strong>Prestation :</strong> Mission sur site (1 Semaine) + Rédaction du Rapport</p>
+                        
+                        <div style="margin-top:40px; border-top:1px dashed black; padding-top:20px; display:flex; justify-content:space-between; font-size:18px;">
+                            <span>Montant HT :</span>
+                            <strong>${selectedExpertData.price} €</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:16px; margin-top:5px; color:#444;">
+                            <span>TVA (20%) :</span>
+                            <span>${selectedExpertData.price * 0.2} €</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:24px; font-weight:900; margin-top:20px; background:#f1f5f9; padding:15px; border-radius:8px;">
+                            <span>NET À PAYER :</span>
+                            <span>${totalTTC} €</span>
+                        </div>
+                    </div>
+
+                    <div style="text-align:center; margin-top:40px;">
+                        <p style="color:#aaa; font-size:12px; margin-bottom:10px;">Cliquez dans la zone ci-dessous pour apposer la signature du GAEC.</p>
+                        <div style="border:2px dashed #666; width:300px; height:100px; margin:0 auto; display:flex; align-items:center; justify-content:center; cursor:pointer; background:rgba(0,0,0,0.5); border-radius:10px; transition:0.3s;" 
+                             onclick="this.style.borderColor='var(--primary-neon)'; this.style.background='rgba(0,255,157,0.1)'; this.innerHTML='<span style=\\'color:var(--primary-neon); font-size:20px; font-weight:bold;\\'><i class=\\'fas fa-check\\'></i> Devis Signé</span>'; setTimeout(() => nextStep(), 1200);">
+                            <span style="color:#aaa; font-size:18px;"><i class="fas fa-pen-nib"></i> Signer le Devis</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // ETAPE 4: CONTRAT
+            else if (wizStep === 4) {
+                 content.innerHTML = `
+                    <h2 style="text-align:center; margin-bottom:30px;">4. Contrat d'Engagement</h2>
+                    <div class="glass-card" style="max-width:700px; margin:0 auto; background:rgba(0,0,0,0.6);">
+                        <p style="margin-bottom:15px;"><strong>Conditions Générales d'Intervention :</strong></p>
+                        <ul style="padding-left:20px; color:#aaa; line-height:1.8; font-size:14px;">
+                            <li>L'expert s'engage à respecter les règles de biosécurité de l'exploitation.</li>
+                            <li>Un rapport détaillé sera fourni dans les 7 jours suivant la fin de la mission.</li>
+                            <li><strong>Important :</strong> Le règlement par carte bancaire est exigé avant la délivrance du rapport final. En cas de non paiement, l'accès au document sera bloqué.</li>
+                        </ul>
+                    </div>
+                    <div style="text-align:center; margin-top:40px;">
+                        <div style="border:2px dashed #666; width:300px; height:100px; margin:0 auto; display:flex; align-items:center; justify-content:center; cursor:pointer; background:rgba(0,0,0,0.5); border-radius:10px; transition:0.3s;" 
+                             onclick="this.style.borderColor='var(--primary-neon)'; this.style.background='rgba(0,255,157,0.1)'; this.innerHTML='<span style=\\'color:var(--primary-neon); font-size:20px; font-weight:bold;\\'><i class=\\'fas fa-file-signature\\'></i> Contrat Approuvé</span>'; setTimeout(() => nextStep(), 1200);">
+                            <span style="color:#aaa; font-size:18px;"><i class="fas fa-signature"></i> Signer le Contrat</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // ETAPE 5: PAIEMENT (CB)
+            else if (wizStep === 5) {
+                const totalTTC = (selectedExpertData.price * 1.2).toFixed(2);
+                content.innerHTML = `
+                    <h2 style="text-align:center; margin-bottom:30px;">5. Paiement de la Prestation</h2>
+                    <div class="glass-card" style="max-width:500px; margin:0 auto;">
+                        <div style="text-align:center; font-size:40px; font-weight:800; color:var(--secondary-neon); margin-bottom:30px;">
+                            ${totalTTC} €
+                        </div>
+                        
+                        <label style="font-size:12px; color:#aaa; font-weight:bold;">Numéro de carte bancaire</label>
+                        <div style="position:relative; margin-bottom:15px;">
+                            <i class="fab fa-cc-visa" style="position:absolute; top:15px; left:15px; font-size:24px; color:white;"></i>
+                            <input type="text" class="input-field" style="padding-left:50px; margin:0;" value="4970 0000 0000 0000">
+                        </div>
+
+                        <div style="display:flex; gap:15px; margin-bottom:30px;">
+                            <div style="flex:1;">
+                                <label style="font-size:12px; color:#aaa; font-weight:bold;">Date d'expiration</label>
+                                <input type="text" class="input-field" style="margin:0;" value="12/28">
+                            </div>
+                            <div style="flex:1;">
+                                <label style="font-size:12px; color:#aaa; font-weight:bold;">Cryptogramme (CVC)</label>
+                                <input type="text" class="input-field" style="margin:0;" value="123">
+                            </div>
+                        </div>
+
+                        <button class="btn-neon" style="width:100%; justify-content:center; font-size:16px; padding:15px;" 
+                                onclick="this.innerHTML='<i class=\\'fas fa-spinner fa-spin\\'></i> Traitement en cours...'; setTimeout(() => { showNotification('Paiement accepté avec succès.'); nextStep(); }, 2000);">
+                            <i class="fas fa-lock"></i> Payer ${totalTTC} €
+                        </button>
+                    </div>
+                `;
+            }
+
+            // ETAPE 6: RAPPORT (TÉLÉCHARGEMENT)
+            else if (wizStep === 6) {
+                content.innerHTML = `
+                    <div style="text-align:center; padding:40px;">
+                        <i class="fas fa-check-circle" style="font-size:80px; color:var(--primary-neon); margin-bottom:20px; filter:drop-shadow(0 0 30px var(--primary-neon));"></i>
+                        <h2 style="font-size:32px;">Paiement Validé. Mission Clôturée.</h2>
+                        <p style="color:#aaa; max-width:500px; margin:0 auto 40px; font-size:16px; line-height:1.6;">L'intervention de ${selectedExpertData.name} est terminée. Le rapport technique contenant les préconisations est désormais débloqué et accessible ci-dessous.</p>
+                        
+                        <div style="display:inline-block; border-radius:20px; padding:3px; background:var(--gradient-main);">
+                            <div style="background:var(--bg-dark); padding:30px 40px; border-radius:18px;">
+                                <i class="fas fa-file-pdf" style="font-size:50px; color:var(--danger); margin-bottom:15px;"></i>
+                                <h3>Rapport_Expertise_Final.pdf</h3>
+                                <p style="color:#888; font-size:12px; margin-bottom:20px;">Taille: 2.4 Mo - Sécurisé</p>
+                                <p style="font-size:13px; color:#aaa; margin-bottom:20px; font-style:italic;">"Cliquez sur 'Ouvrir le rapport' en bas à droite pour consulter le document."</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // ETAPE 7: REX (FEEDBACK INTERACTIF)
+            else if (wizStep === 7) {
+                content.innerHTML = `
+                    <div style="text-align:center;">
+                        <h2 style="font-size:32px; margin-bottom:10px;">Votre Avis Compte</h2>
+                        <p style="color:#aaa; margin-bottom:40px;">Évaluez la qualité de l'intervention de ${selectedExpertData.name}.</p>
+                        
+                        <div class="glass-card" style="max-width:600px; margin:0 auto;">
+                            <div style="margin-bottom:30px; display:flex; justify-content:center;">
+                                <i class="fas fa-star star-rate" id="star-1" onclick="window.rateStar(1)"></i>
+                                <i class="fas fa-star star-rate" id="star-2" onclick="window.rateStar(2)"></i>
+                                <i class="fas fa-star star-rate" id="star-3" onclick="window.rateStar(3)"></i>
+                                <i class="fas fa-star star-rate" id="star-4" onclick="window.rateStar(4)"></i>
+                                <i class="fas fa-star star-rate" id="star-5" onclick="window.rateStar(5)"></i>
+                            </div>
+
+                            <label style="display:block; text-align:left; color:#aaa; font-size:12px; font-weight:bold; margin-bottom:10px;">Commentaire détaillé :</label>
+                            <textarea class="input-field" style="height:150px; resize:none;" placeholder="Qu'avez-vous pensé des préconisations de l'expert ?"></textarea>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
